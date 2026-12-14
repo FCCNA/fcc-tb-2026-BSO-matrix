@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16...3.21)
-project(tbMicroMegas)
+project(prototype-2026)
 set(CMAKE_CXX_STANDARD 14)
 #------------------------------------------------------------
 # Options
@@ -31,11 +31,11 @@ file(GLOB headers ${PROJECT_SOURCE_DIR}/include/*.hh)
 
 #------------------------------------------------------------
 # Executable and linking
-add_executable(tbMicroMegas tbMicroMegas.cc ${sources} ${headers})
-target_link_libraries(tbMicroMegas ${Geant4_LIBRARIES} ${ROOT_LIBRARIES})
+add_executable(prototype-2026 prototype-2026.cc ${sources} ${headers})
+target_link_libraries(prototype-2026 ${Geant4_LIBRARIES} ${ROOT_LIBRARIES})
 
 
 #------------------------------------------------------------
 # Installation
-install(TARGETS tbMicroMegas DESTINATION bin)
+install(TARGETS prototype-2026 DESTINATION bin)
 set(EXECUTABLE_OUTPUT_PATH ${PROJECT_SOURCE_DIR})

@@ -28,7 +28,7 @@
 
 void PrintUsage() {
     G4cerr << " Usage: " << G4endl;
-    G4cerr << " tbMicroMegas [-m macro ] [-u UIsession] [-i configFile] [-t nThreads] [-vDefault]"
+    G4cerr << " prototype-2026 [-m macro ] [-u UIsession] [-i configFile] [-t nThreads] [-vDefault]"
            << G4endl;
     G4cerr << "   note: -t option is available only for multi-threaded mode."
            << G4endl;
