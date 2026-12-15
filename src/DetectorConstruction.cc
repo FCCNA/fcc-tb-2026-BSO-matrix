@@ -16,6 +16,7 @@
 #include "G4SystemOfUnits.hh"
 #include "G4Exception.hh"
 #include "G4UnitsTable.hh"
+#include "G4PhysicalVolumeStore.hh"
 
 #include "VirtualDetectorSD.hh"
 
@@ -29,7 +30,7 @@ DetectorConstruction::~DetectorConstruction() {
 }
 
 void DetectorConstruction::DefineMaterials() {
-    if (G4Material::GetMaterial("BSO", false)) return;   // gia' definiti
+    if (G4Material::GetMaterial("BSO", false)) return;   // already defined
     auto* nist = G4NistManager::Instance();
     G4Element* Ar = nist->FindOrBuildElement("Ar");
     G4Element* O  = nist->FindOrBuildElement("O");
@@ -64,6 +65,19 @@ G4Material* DetectorConstruction::GetMaterial(const G4String& name) const {
     return mat;
 }
 
+void DetectorConstruction::CheckAllOverlaps() const {
+    // Placements are created without the built-in check (which prints one line per
+    // volume); here every volume is checked and only overlaps are reported,
+    // unless /testbeam/setVerbose true is used.
+    G4int nChecked = 0, nOverlaps = 0;
+    for (auto* pv : *G4PhysicalVolumeStore::GetInstance()) {
+        if (pv->GetMotherLogical() == nullptr) continue;   // world
+        ++nChecked;
+        if (pv->CheckOverlaps(1000, 0., fVerbose)) ++nOverlaps;
+    }
+    G4cout << "### Overlap check: " << nChecked << " volumes, " << nOverlaps << " overlaps" << G4endl;
+}
+
 void DetectorConstruction::PrintCrystals() const {
     G4cout << "### Calorimeter: " << fCrystals.size() << " crystals" << G4endl;
     for (const auto& c : fCrystals) {
@@ -74,7 +88,7 @@ void DetectorConstruction::PrintCrystals() const {
 }
 
 G4VPhysicalVolume* DetectorConstruction::Construct() {
-    const G4bool checkOverlaps = fCheckOverlaps;
+    const G4bool checkOverlaps = false;   // done once at the end, see CheckAllOverlaps()
     DefineMaterials();
 
     G4Material* Steel   = GetMaterial("G4_STAINLESS-STEEL");
@@ -150,7 +164,7 @@ G4VPhysicalVolume* DetectorConstruction::Construct() {
                                   "MicroMegas2Phys", worldLogic, false, 1, checkOverlaps);
 
     // ---------------- Plastic scintillators
-    auto* plasticSolid = new G4Box("Plastic", 5*cm, 5*cm, 1.0*cm);
+    auto* plasticSolid = new G4Box("Plastic", 5*cm, 5*cm, 0.5*cm);
     auto* plasticLogic1 = new G4LogicalVolume(plasticSolid, Plastic, "Plastic1");
     auto* plasticLogic2 = new G4LogicalVolume(plasticSolid, Plastic, "Plastic2");
     auto* plasticVis = new G4VisAttributes(G4Colour::White());
@@ -176,7 +190,8 @@ G4VPhysicalVolume* DetectorConstruction::Construct() {
         G4Exception("DetectorConstruction::Construct", "Geom002", JustWarning,
                     "No calorimeter crystal defined: use /testbeam/calo/addCrystal before /run/initialize.");
     }
-    PrintCrystals();
+    if (fVerbose) PrintCrystals();
+    else G4cout << "### Calorimeter: " << fCrystals.size() << " crystals" << G4endl;
     for (const auto& c : fCrystals) {
         const G4bool isFront = (c.matrix == "front");
         const G4String tag = (isFront ? "Front" : "Rear") + std::to_string(c.copyNo);
@@ -207,6 +222,7 @@ G4VPhysicalVolume* DetectorConstruction::Construct() {
     new G4PVPlacement(nullptr, G4ThreeVector(0., 0., fVDet3Position), virtualDetectorLogic3,
                       "VirtualDetector3", worldLogic, false, 2, checkOverlaps);
 
+    if (fCheckOverlaps) CheckAllOverlaps();
     return worldPhys;
 }
 

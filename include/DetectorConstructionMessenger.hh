@@ -15,17 +15,20 @@ class G4UIcmdWithADoubleAndUnit;
 class G4UIcmdWithABool;
 class G4UIcmdWithoutParameter;
 
-/// Comandi UI per configurare la geometria (tutti prima di /run/initialize):
-///   /testbeam/setMicroMegas1|2 <bool>                  stazione presente
+/// UI commands to configure the geometry (all before /run/initialize):
+///   /testbeam/setMicroMegas1|2 <bool>                  station present
 ///   /testbeam/set{MicroMegas,Plastic,VirtualDetector}{1,2}Position <z> <unit>
 ///   /testbeam/setBoxPosition <z> <unit>
 ///   /testbeam/setVirtualDetector3Position <z> <unit>
-///   /testbeam/setStation{1,2}Angle{X,Y} <angolo> <unit>
+///   /testbeam/setStation{1,2}Angle{X,Y} <angle> <unit>
 ///   /testbeam/setCheckOverlaps <bool>
+///   /testbeam/setVerbose <bool>                        print every overlap check and crystal
 ///   /testbeam/calo/clearCrystals
 ///   /testbeam/calo/addCrystal <front|rear> <copyNo> <material> <sizeX> <sizeY> <length> <x> <y> <z> <unit>
-///        (x, y, z = centro del cristallo nel sistema del mondo di Geant4)
+///        (x, y, z = centre of the crystal in the Geant4 world frame)
 ///   /testbeam/calo/list
+/// The commands are not broadcast to the worker threads (the geometry is built
+/// by the master), so they are not echoed again by every thread.
 
 class DetectorConstructionMessenger: public G4UImessenger
 {
@@ -64,6 +67,7 @@ private:
     G4UIcmdWithADoubleAndUnit* fStation2AngleYCmd{nullptr};
 
     G4UIcmdWithABool* fCheckOverlapsCmd{nullptr};
+    G4UIcmdWithABool* fVerboseCmd{nullptr};
 
     // calorimeter
     G4UIcmdWithoutParameter* fClearCrystalsCmd{nullptr};

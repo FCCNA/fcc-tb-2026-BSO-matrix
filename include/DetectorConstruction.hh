@@ -1,9 +1,9 @@
 //
 // Created by dboccanfuso on 3/4/26.
 //
-// Geometria costruita in C++ e configurata tramite i comandi UI di
-// DetectorConstructionMessenger (/testbeam/...). Le macro con questi comandi
-// sono scritte da steering_file.py a partire da geometry/geometry.xml.
+// Geometry built in C++ and configured through the UI commands of
+// DetectorConstructionMessenger (/testbeam/...). The macros with these commands
+// are written by steering_file.py from geometry/geometry.xml.
 //
 
 #ifndef TBMICROMEGAS_DETECTORCONSTRUCTION_HH
@@ -21,11 +21,11 @@ class G4VPhysicalVolume;
 class G4LogicalVolume;
 class G4Material;
 
-/// Un cristallo del calorimetro: posizione del centro nel sistema del mondo
+/// One calorimeter crystal: centre given in the world frame
 struct CaloCrystal {
-    G4String matrix;     // "front" o "rear"
-    G4int    copyNo;     // numero di copia (es. row*ncols + col)
-    G4String material;   // BSO, PWO o materiale NIST G4_...
+    G4String matrix;     // "front" or "rear"
+    G4int    copyNo;     // copy number (e.g. row*ncols + col)
+    G4String material;   // BSO, PWO or NIST material G4_...
     G4double sizeX, sizeY, length;
     G4ThreeVector centre;
 };
@@ -38,7 +38,7 @@ public:
     G4VPhysicalVolume* Construct() override;
     void ConstructSDandField() override;
 
-    // stazioni del tracciamento
+    // tracking stations
     void SetIsMicroMegas1(G4bool v) { fIsMM1 = v; }
     void SetMicroMegas1Position(G4double v) { fMM1Position = v; }
     void SetPlastic1Position(G4double v) { fPlastic1Position = v; }
@@ -54,14 +54,16 @@ public:
     void SetStation2AngleX(G4double v) { fStation2AngleX = v; }
     void SetStation2AngleY(G4double v) { fStation2AngleY = v; }
     void SetCheckOverlaps(G4bool v) { fCheckOverlaps = v; }
+    void SetVerbose(G4bool v) { fVerbose = v; }
 
-    // calorimetro
+    // calorimeter
     void ClearCrystals() { fCrystals.clear(); }
     void AddCrystal(const CaloCrystal& c) { fCrystals.push_back(c); }
     void PrintCrystals() const;
 
 private:
     void DefineMaterials();
+    void CheckAllOverlaps() const;
     G4Material* GetMaterial(const G4String& name) const;
 
     DetectorConstructionMessenger* fMessenger{nullptr};
@@ -71,6 +73,7 @@ private:
     G4LogicalVolume* virtualDetectorLogic3{nullptr};
 
     G4bool   fCheckOverlaps{true};
+    G4bool   fVerbose{false};
     G4bool   fIsMM1{true};
     G4double fMM1Position = 0.0*cm;
     G4double fPlastic1Position = -1.5*cm;

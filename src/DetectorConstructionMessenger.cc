@@ -12,6 +12,7 @@
 #include "G4UIcmdWithABool.hh"
 #include "G4UIcmdWithoutParameter.hh"
 
+#include <initializer_list>
 #include <sstream>
 
 G4UIcmdWithADoubleAndUnit* DetectorConstructionMessenger::MakeLength(const G4String& name,
@@ -76,6 +77,12 @@ DetectorConstructionMessenger::DetectorConstructionMessenger(DetectorConstructio
     fCheckOverlapsCmd->SetDefaultValue(true);
     fCheckOverlapsCmd->AvailableForStates(G4State_PreInit);
 
+    fVerboseCmd = new G4UIcmdWithABool("/testbeam/setVerbose", this);
+    fVerboseCmd->SetGuidance("Print every overlap check and the list of crystals");
+    fVerboseCmd->SetParameterName("verbose", true);
+    fVerboseCmd->SetDefaultValue(true);
+    fVerboseCmd->AvailableForStates(G4State_PreInit);
+
     // ---------------- calorimeter
     fCaloDir = new G4UIdirectory("/testbeam/calo/");
     fCaloDir->SetGuidance("Calorimeter crystals");
@@ -110,6 +117,16 @@ DetectorConstructionMessenger::DetectorConstructionMessenger(DetectorConstructio
     unit->SetParameterCandidates(G4UIcommand::UnitsList(G4UIcommand::CategoryOf("mm")));
     fAddCrystalCmd->SetParameter(unit);
     fAddCrystalCmd->AvailableForStates(G4State_PreInit);
+
+    // geometry commands are needed only by the master thread
+    for (G4UIcommand* cmd : std::initializer_list<G4UIcommand*>{
+             fIsMicroMegas1Cmd, fMicroMegas1PositionCmd, fPlastic1PositionCmd, fVDet1PositionCmd,
+             fIsMicroMegas2Cmd, fMicroMegas2PositionCmd, fPlastic2PositionCmd, fVDet2PositionCmd,
+             fBoxPositionCmd, fVDet3PositionCmd,
+             fStation1AngleXCmd, fStation1AngleYCmd, fStation2AngleXCmd, fStation2AngleYCmd,
+             fCheckOverlapsCmd, fVerboseCmd, fClearCrystalsCmd, fAddCrystalCmd, fListCrystalsCmd}) {
+        cmd->SetToBeBroadcasted(false);
+    }
 }
 
 DetectorConstructionMessenger::~DetectorConstructionMessenger() {
@@ -128,6 +145,7 @@ DetectorConstructionMessenger::~DetectorConstructionMessenger() {
     delete fStation2AngleXCmd;
     delete fStation2AngleYCmd;
     delete fCheckOverlapsCmd;
+    delete fVerboseCmd;
     delete fClearCrystalsCmd;
     delete fAddCrystalCmd;
     delete fListCrystalsCmd;
@@ -150,6 +168,7 @@ void DetectorConstructionMessenger::SetNewValue(G4UIcommand *command, G4String n
     else if (command == fStation1AngleYCmd) fDetector->SetStation1AngleY(fStation1AngleYCmd->GetNewDoubleValue(newValue));
     else if (command == fStation2AngleXCmd) fDetector->SetStation2AngleX(fStation2AngleXCmd->GetNewDoubleValue(newValue));
     else if (command == fStation2AngleYCmd) fDetector->SetStation2AngleY(fStation2AngleYCmd->GetNewDoubleValue(newValue));
+    else if (command == fVerboseCmd) fDetector->SetVerbose(fVerboseCmd->GetNewBoolValue(newValue));
     else if (command == fCheckOverlapsCmd) fDetector->SetCheckOverlaps(fCheckOverlapsCmd->GetNewBoolValue(newValue));
     else if (command == fClearCrystalsCmd) fDetector->ClearCrystals();
     else if (command == fListCrystalsCmd) fDetector->PrintCrystals();
