@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Geometria del prototipo BSO - test beam FCC 2026.
+  Letta da steering_file.py, che la traduce nei comandi /testbeam/... di
+  DetectorConstructionMessenger (macro geometry.mac). Il C++ non legge questo file.
+
+  ==================== <parameters> ====================
+  Ogni <parameter> diventa un comando (posizioni = centro lungo z del volume):
+    Station1_enabled / Station2_enabled  -> /testbeam/setMicroMegas1|2  (MM + plastico)
+    MM1_z, Plastic1_z, VDet1_z, MM2_z, Plastic2_z, VDet2_z, Box_z, VDet3_z
+    Station1_angleX/Y, Station2_angleX/Y -> rotazione della stazione (prima X poi Y)
+  Calo_back_z, Calo_x, Calo_y posizionano il calorimetro (vedi sotto).
+  Tutti si possono sovrascrivere da GEOMETRY_PARAMETERS nello steering file.
+
+  ==================== <calorimeter> ====================
+  ATTENZIONE: i valori qui sotto sono un ESEMPIO (front 3x3 BSO, rear 3x3 misto
+  BSO/PWO). Sostituirli con le misure reali del prototipo.
+
+  Disposizione lungo z (il fascio va verso +z):
+    * le facce POSTERIORI dei cristalli rear sono allineate sullo stesso piano,
+      posizionato nel mondo a Calo_back_z;
+    * davanti al cristallo rear piu' lungo c'e' il gap (gap_front_rear), poi il
+      cristallo front piu' lungo;
+    * le facce FRONTALI dei cristalli front sono allineate sullo stesso piano.
+
+  Disposizione trasversa (guardando nella direzione del fascio):
+    * x < 0 = sinistra del fascio, x > 0 = destra del fascio  (col 0 = sinistra)
+    * y > 0 = sopra il fascio                                  (row 0 = sopra)
+    Nota: Geant4 usa un sistema destrorso con y in alto e z lungo il fascio, in cui
+    la sinistra del fascio e' x POSITIVO. Lo steering file converte (x_G4 = -x),
+    quindi nel ntuple (vd3_x, primary_x, ...) il segno di x e' opposto a questo file.
+
+  Attributi:
+    <calorimeter lunit gap_front_rear>   lunit: um | mm | cm | m (vale per tutto il file)
+    <front|rear pitch nrows ncols>       pitch = distanza tra i CENTRI di cristalli adiacenti
+                                         (pitch_x / pitch_y se diversi nelle due direzioni)
+    <crystal row col material length section>
+        material : BSO, PWO (definiti in DetectorConstruction) o un nome NIST (G4_PbWO4, ...)
+        length   : lunghezza lungo z
+        section  : lato della sezione quadrata (oppure section_x e section_y)
+        opzionali: x, y  -> posizione del centro (sostituisce quella della griglia), stessa convenzione
+                   dx, dy -> spostamento rispetto alla griglia
+                   dz    -> spostamento lungo z rispetto al piano di allineamento
+                            (faccia frontale per i front, faccia posteriore per i rear)
+    Una posizione senza <crystal> resta vuota.
+-->
+<geometry>
+
+  <parameters>
+    <!-- stazione 1 -->
+    <parameter name="Station1_enabled" value="true"/>
+    <parameter name="MM1_z"            value="0.0"   unit="cm"/>
+    <parameter name="Plastic1_z"       value="-1.5"  unit="cm"/>
+    <parameter name="VDet1_z"          value="-0.6"  unit="cm"/>
+    <parameter name="Station1_angleX"  value="0.0"   unit="deg"/>
+    <parameter name="Station1_angleY"  value="0.0"   unit="deg"/>
+    <!-- stazione 2 -->
+    <parameter name="Station2_enabled" value="true"/>
+    <parameter name="MM2_z"            value="30.0"  unit="cm"/>
+    <parameter name="Plastic2_z"       value="28.5"  unit="cm"/>
+    <parameter name="VDet2_z"          value="29.4"  unit="cm"/>
+    <parameter name="Station2_angleX"  value="0.0"   unit="deg"/>
+    <parameter name="Station2_angleY"  value="0.0"   unit="deg"/>
+    <!-- box di acciaio e virtual detector davanti al calorimetro -->
+    <parameter name="Box_z"            value="60.0"  unit="cm"/>
+    <parameter name="VDet3_z"          value="78.9"  unit="cm"/>
+    <!-- calorimetro: z delle facce posteriori dei rear; spostamento trasverso (x<0 = sinistra del fascio) -->
+    <parameter name="Calo_back_z"      value="100.7" unit="cm"/>
+    <parameter name="Calo_x"           value="0.0"   unit="cm"/>
+    <parameter name="Calo_y"           value="0.0"   unit="cm"/>
+  </parameters>
+
+  <calorimeter lunit="mm" gap_front_rear="3.0">
+
+    <front pitch="11.0" nrows="3" ncols="3">
+      <crystal row="0" col="0" material="BSO" length="50" section="10"/>
+      <crystal row="0" col="1" material="BSO" length="50" section="10"/>
+      <crystal row="0" col="2" material="BSO" length="50" section="10"/>
+      <crystal row="1" col="0" material="BSO" length="50" section="10"/>
+      <crystal row="1" col="1" material="BSO" length="50" section="10"/>
+      <crystal row="1" col="2" material="BSO" length="50" section="10"/>
+      <crystal row="2" col="0" material="BSO" length="50" section="10"/>
+      <crystal row="2" col="1" material="BSO" length="50" section="10"/>
+      <crystal row="2" col="2" material="BSO" length="50" section="10"/>
+    </front>
+
+    <rear pitch="15.0" nrows="3" ncols="3">
+      <crystal row="0" col="0" material="PWO" length="160" section="14"/>
+      <crystal row="0" col="1" material="BSO" length="150" section="14"/>
+      <crystal row="0" col="2" material="PWO" length="160" section="14"/>
+      <crystal row="1" col="0" material="PWO" length="160" section="14"/>
+      <crystal row="1" col="1" material="BSO" length="160" section="14"/>
+      <crystal row="1" col="2" material="BSO" length="155" section="14"/>
+      <crystal row="2" col="0" material="PWO" length="160" section="14"/>
+      <crystal row="2" col="1" material="BSO" length="150" section="14"/>
+      <crystal row="2" col="2" material="PWO" length="160" section="14"/>
+    </rear>
+
+  </calorimeter>
+
+</geometry>

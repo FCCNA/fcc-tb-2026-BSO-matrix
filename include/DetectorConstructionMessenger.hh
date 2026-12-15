@@ -10,16 +10,22 @@
 
 class DetectorConstruction;
 class G4UIdirectory;
+class G4UIcommand;
 class G4UIcmdWithADoubleAndUnit;
-class G4UIcmdWithAnInteger;
-class G4UIcmdWithADouble;
 class G4UIcmdWithABool;
-class G4UIcmdWith3VectorAndUnit;
-class G4UIcmdWithAString;
+class G4UIcmdWithoutParameter;
 
-
-/// Detector construction messenger class to define custom commands
-/// to control the geometry and other settings.
+/// Comandi UI per configurare la geometria (tutti prima di /run/initialize):
+///   /testbeam/setMicroMegas1|2 <bool>                  stazione presente
+///   /testbeam/set{MicroMegas,Plastic,VirtualDetector}{1,2}Position <z> <unit>
+///   /testbeam/setBoxPosition <z> <unit>
+///   /testbeam/setVirtualDetector3Position <z> <unit>
+///   /testbeam/setStation{1,2}Angle{X,Y} <angolo> <unit>
+///   /testbeam/setCheckOverlaps <bool>
+///   /testbeam/calo/clearCrystals
+///   /testbeam/calo/addCrystal <front|rear> <copyNo> <material> <sizeX> <sizeY> <length> <x> <y> <z> <unit>
+///        (x, y, z = centro del cristallo nel sistema del mondo di Geant4)
+///   /testbeam/calo/list
 
 class DetectorConstructionMessenger: public G4UImessenger
 {
@@ -30,38 +36,39 @@ public:
     void SetNewValue(G4UIcommand* command, G4String newValues) override;
 
 private:
+    G4UIcmdWithADoubleAndUnit* MakeLength(const G4String& name, const G4String& guidance, G4double defaultCm);
+    G4UIcmdWithADoubleAndUnit* MakeAngle(const G4String& name, const G4String& guidance);
+
     DetectorConstruction* fDetector{nullptr};
 
     G4UIdirectory* fCmdDir{nullptr};
+    G4UIdirectory* fCaloDir{nullptr};
 
-    //G4UIcmdWithADouble* fCrystalAngleXCmd{nullptr};
-    //G4UIcmdWithADouble* fCrystalAngleYCmd{nullptr};
-
-    //Position of 'station' 1
+    // station 1
     G4UIcmdWithABool* fIsMicroMegas1Cmd{nullptr};
     G4UIcmdWithADoubleAndUnit* fMicroMegas1PositionCmd{nullptr};
     G4UIcmdWithADoubleAndUnit* fPlastic1PositionCmd{nullptr};
     G4UIcmdWithADoubleAndUnit* fVDet1PositionCmd{nullptr};
-    //Position of 'station' 2
+    // station 2
     G4UIcmdWithABool* fIsMicroMegas2Cmd{nullptr};
     G4UIcmdWithADoubleAndUnit* fMicroMegas2PositionCmd{nullptr};
     G4UIcmdWithADoubleAndUnit* fPlastic2PositionCmd{nullptr};
     G4UIcmdWithADoubleAndUnit* fVDet2PositionCmd{nullptr};
-    //Position of last vdet
-    G4UIcmdWithADoubleAndUnit* fVDet3PositionCmd{nullptr};
-    //Position of box and calo
+    // box, last vdet
     G4UIcmdWithADoubleAndUnit* fBoxPositionCmd{nullptr};
-    G4UIcmdWithADoubleAndUnit* fCalorimeterPositionCmd{nullptr};
+    G4UIcmdWithADoubleAndUnit* fVDet3PositionCmd{nullptr};
+    // rotations
+    G4UIcmdWithADoubleAndUnit* fStation1AngleXCmd{nullptr};
+    G4UIcmdWithADoubleAndUnit* fStation1AngleYCmd{nullptr};
+    G4UIcmdWithADoubleAndUnit* fStation2AngleXCmd{nullptr};
+    G4UIcmdWithADoubleAndUnit* fStation2AngleYCmd{nullptr};
 
-    //rotation for station 1 and 2
-    G4UIcmdWithADouble* fStation1AngleXCmd{nullptr};
-    G4UIcmdWithADouble* fStation1AngleYCmd{nullptr};
-    G4UIcmdWithADouble* fStation2AngleXCmd{nullptr};
-    G4UIcmdWithADouble* fStation2AngleYCmd{nullptr};
+    G4UIcmdWithABool* fCheckOverlapsCmd{nullptr};
 
-    //G4UIcmdWith3VectorAndUnit* fVirtualDetectorSizeCmd{nullptr};
-
+    // calorimeter
+    G4UIcmdWithoutParameter* fClearCrystalsCmd{nullptr};
+    G4UIcommand* fAddCrystalCmd{nullptr};
+    G4UIcmdWithoutParameter* fListCrystalsCmd{nullptr};
 };
-
 
 #endif //TBMICROMEGAS_DETECTORCONSTRUCTIONMESSENGER_HH
